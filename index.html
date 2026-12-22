@@ -9,11 +9,17 @@
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <meta name="apple-mobile-web-app-title" content="Sovereign" />
   <title>Sovereign Command</title>
+  <meta name="description" content="Sovereign Command — queue directives, extract resources, decrypt the Vault, and unlock the Chronicles of the Collapse. A gamified task terminal." />
+  <meta property="og:title" content="Sovereign Command" />
+  <meta property="og:description" content="Queue directives. Extract resources. Decrypt the Vault. 25 clues to the Great Reveal." />
+  <meta property="og:type" content="website" />
+  <meta property="og:url" content="https://sovereign-command-one.vercel.app/" />
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🛰️</text></svg>" />
 
   <!-- Tailwind CSS -->
   <script src="https://cdn.tailwindcss.com"></script>
   <!-- Lucide Icons (Standalone SVG Engine) -->
-  <script src="https://unpkg.com/lucide@latest"></script>
+  <script src="https://unpkg.com/lucide@0.469.0/dist/umd/lucide.min.js"></script>
   <!-- Google Font: Inter -->
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -58,7 +64,7 @@
         <div class="min-w-0">
           <div class="flex items-center gap-2">
             <h1 class="text-sm sm:text-base font-black text-white tracking-tight truncate">SOVEREIGN COMMAND</h1>
-            <span id="hdr-level" onclick="handleSecretAdminTap()" title="Tap 5x for Creator Dashboard" class="cursor-pointer select-none px-2 py-0.5 rounded-full bg-slate-800 border border-slate-700 text-[10px] font-bold text-cyan-400 flex-shrink-0">LVL 1</span>
+            <span id="hdr-level" class="cursor-pointer select-none px-2 py-0.5 rounded-full bg-slate-800 border border-slate-700 text-[10px] font-bold text-cyan-400 flex-shrink-0">LVL 1</span>
           </div>
           <p id="hdr-title" class="text-[11px] font-semibold text-slate-400 truncate">Initiate</p>
         </div>
@@ -613,7 +619,8 @@
       if (state.lastDailyDate === today) {
         return showToast(`Daily reward claimed! Current streak: ${state.streak} day(s).`);
       }
-      state.streak = state.streak + 1;
+      const yesterday = new Date(Date.now() - 86400000).toISOString().slice(0, 10);
+      state.streak = (state.lastDailyDate === yesterday) ? state.streak + 1 : 1;
       state.lastDailyDate = today;
       const bonusCoins = 50 + Math.min(200, state.streak * 15);
       state.coins += bonusCoins;
@@ -764,7 +771,7 @@
       if (!text) return;
 
       const isLore = /read|decode|find|clue|secret|lore|archive/i.test(text);
-      const reward = Math.max(50, text.length * 2);
+      const reward = Math.min(150, Math.max(50, text.length * 2));
       directives.unshift({
         id: Date.now(),
         text,
